@@ -2,7 +2,8 @@
 name: development-standards
 description: Use when designing software architecture, module boundaries, APIs, data models, or implementation plans, including design-only requests, and when implementing features, fixing bugs, refactoring, reviewing development conventions, starting projects, choosing libraries, or learning coding preferences from user designs and recurring development feedback. 适用于技术方案、架构和模块设计、接口和数据模型设计、代码实现、修复、建项、规范审查、依赖选型及从用户方案和反复纠偏中学习个人开发偏好，含 Java、Spring Boot、MyBatis、JavaScript、TypeScript、Python、Go、SQL、Shell 专项。普通代码解释、仅定位现状和无关写作仅在明确点名时使用。
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
+license: MIT
 ---
 
 # 开发规范

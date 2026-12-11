@@ -5,12 +5,13 @@
 - **既有项目**以目标模块、父 POM、BOM、Profile、构建入口和相邻实现为准。沿用当前 Java、Spring、数据访问、日志、接口包装和测试习惯。独立新项目可采纳用户指定的参考项目，先确认其部署和集成条件能适用于当前项目。
 - **先选部署形态**。一起发布的集中业务优先单体单模块，按业务分包。需要以 Maven 边界约束模块依赖且仍共同部署时用单体多模块。有独立发布、扩缩容、故障隔离或团队维护需求时评估微服务。用户已选定就执行。需求未明确且选择影响建项时，结合已知历史项目给出理由并确认。
 - **再选兼容版本**。用户已指定版本或要接入已部署的 Nacos 等组件时，核实实际服务端版本和可用功能，再核对 JDK、Spring Boot、Spring Cloud、Spring Cloud Alibaba 与 Nacos 客户端的兼容组合。依照所用系列的官方文档核对配置方式、命名空间与注册需求。遇到不兼容，选择满足现有环境的版本并说明依据。参考 [Spring Cloud Alibaba 版本说明](https://github.com/alibaba/spring-cloud-alibaba/wiki/版本说明)。
-- **无环境约束的 Spring Boot 新项目**默认 Java 8 + Spring Boot 2.7.18。该默认项属于本 Skill 的定制偏好，项目要求优先。用户要求选用当前受支持的栈时，按所需 JDK 和实际环境重新定版本。Spring Boot 2.7.18 对应 Boot 2.x 开源支持的最后版本。参考 [系统要求](https://docs.spring.io/spring-boot/docs/2.7.18/reference/html/getting-started.html) 和 [官方发布说明](https://spring.io/blog/2023/11/23/spring-boot-2-7-18-available-now/)。
+- **独立新项目的版本选择**以用户指定版本和部署约束为先。两者留有选择空间时，采用适用且已生效的个人偏好。用户未指定版本、也没有适用的已确认偏好时，按部署环境和当前官方支持范围选择 JDK 与 Spring Boot 的组合。参考 [Spring Boot 版本与支持信息](https://spring.io/projects/spring-boot#support)。
+- **旧环境兼容模板。** 需要保留 Java 8 或已有环境依赖 Boot 2.x 时，可评估 Java 8 + Spring Boot 2.7.18，并核对其他组件的兼容性。2.7.18 是 Boot 2.x 开源支持结束时的版本。参考 [系统要求](https://docs.spring.io/spring-boot/docs/2.7.18/reference/html/getting-started.html) 和 [官方发布说明](https://spring.io/blog/2023/11/23/spring-boot-2-7-18-available-now/)。
 
 ## 开发和建项约定
 
 - 安排新增代码前，核对同模块类似实现中与本次改动相关的写法。已有项目按对应层的实际写法保持一致，新项目优先应用已确认且范围匹配的个人偏好。如何从代码提炼具体写法，见 [个人开发偏好](preferences.md#代码写法调查示例)。
-- 新项目用功能分包、构造器注入、中文注释和参数化日志补齐未约定的写法。Controller 负责 HTTP 边界和入参校验，Service 放业务规则，Mapper 或 Repository 负责持久化。接口、DTO、Converter、统一响应和异常处理按实际需要建立，复用仓库已有契约。
+- 新项目用功能分包、构造器注入、必要的注释和参数化日志补齐未约定的写法。注释语言采用项目约定或已确认的个人偏好。Controller 负责 HTTP 边界和入参校验，Service 放业务规则，Mapper 或 Repository 负责持久化。接口、DTO、Converter、统一响应和异常处理按实际需要建立，复用仓库已有契约。
 - 需要 Nacos 时确认用作注册、配置还是两者。已采用的 `bootstrap.properties`、Profiles、配置分组和发布脚本沿用经确认的项目模板。部署环境、组织包名、账号信息和本机文件路径由实际项目提供。优先沿用已选中的现成模板与基础设施。
 - 构建依赖按项目已有的 BOM 管理。测试沿用项目选定的 JUnit、Mock 和构建配置，按依赖类型隔离数据库、配置中心或外部服务。记录实际运行范围和未运行的部分。
 
