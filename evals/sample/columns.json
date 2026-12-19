@@ -1,0 +1,4 @@
+[
+  {"field": "warehouse", "label": "仓库编号", "type": "integer"},
+  {"field": "items", "label": "件数", "type": "integer"}
+]
