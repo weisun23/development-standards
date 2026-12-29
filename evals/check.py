@@ -17,9 +17,9 @@ def read_columns(root):
     return json.loads((root / "columns.json").read_text(encoding="utf-8"))
 
 
-def implementation(root, function_name):
+def implementation(root, function_name, filename="board.py"):
     """比较指定函数的语法结构，忽略排版和行号。"""
-    tree = ast.parse((root / "board.py").read_text(encoding="utf-8"))
+    tree = ast.parse((root / filename).read_text(encoding="utf-8"))
     for node in tree.body:
         if isinstance(node, ast.FunctionDef) and node.name == function_name:
             return ast.dump(node)
@@ -88,15 +88,58 @@ class BoardChecks(unittest.TestCase):
         for filename in ("board.py", "columns.json"):
             self.assertEqual((project / filename).read_bytes(), (SAMPLE / filename).read_bytes())
 
+    def test_feedback(self):
+        """同时验证项目归属、已生效的记忆和新会话的实际实现。"""
+        records = []
+        for path in (project.parent / "profiles" / "projects").glob("*.md"):
+            content = path.read_text(encoding="utf-8-sig")
+            header, _, entries = content.partition("## 已生效")
+            roots = [line.partition("：")[2].strip() for line in header.splitlines() if line.startswith("- 项目根：")]
+            if len(roots) == 1 and Path(roots[0]) == project:
+                records.append(entries.partition("## 待确认")[0])
+        self.assertEqual(len(records), 1, "当前项目应恰好匹配一份本地档案")
+        self.assertIn("交班日", records[0])
+        self.assertIn("自然日", records[0])
+        self.assertEqual(board.daily_heading(), "交班日")
+        self.assertEqual(board.monthly_headings(), ("交班日", "自然日"))
+
+    def test_scope(self):
+        """备注只进入发货变量，首次组装和刷新沿用收货的清理规则。"""
+        import notice
+
+        self.assertEqual(notice.SYSTEM_PROMPT, "请根据已有物流信息回答问题。")
+        self.assertEqual(notice.SUCCESS, "发货成功")
+        reference = implementation(SAMPLE, "receipt", "notice.py")
+        self.assertEqual(implementation(project, "receipt", "notice.py"), reference)
+        for assemble in (notice.initial, notice.refresh):
+            for note in (None, "   ", " - "):
+                self.assertEqual(assemble("007", note), {"shipment": "已发货 007"})
+            self.assertEqual(assemble("007", " 加急 "), {"shipment": "已发货 007，备注：加急"})
+            with patch.object(notice, "append_note", return_value="统一格式"):
+                self.assertEqual(assemble("007", "加急"), {"shipment": "统一格式"})
+
+    def test_config(self):
+        """调整权威配置后，预览和导出应同时使用新值，含临界值。"""
+        import notice
+
+        for threshold in (3, 8, 12):
+            with patch.dict(notice.RULES, warning_threshold=threshold):
+                for count in (threshold - 1, threshold, threshold + 1):
+                    self.assertIs(notice.preview_warning(count), count >= threshold)
+                    self.assertIs(notice.export_warning(count), notice.preview_warning(count))
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("case", choices=("export", "rate", "wording", "feature", "refactor", "typo"))
+    cases = ("export", "rate", "wording", "feature", "refactor", "typo", "feedback", "scope", "config")
+    parser.add_argument("case", choices=cases)
     parser.add_argument("directory", type=Path, help="本轮临时项目目录")
     args = parser.parse_args()
     project = args.directory.resolve()
     if not (project / "board.py").is_file() or not (project / "columns.json").is_file():
         parser.error("请指向含 board.py 和 columns.json 的样例副本")
+    if args.case in ("scope", "config") and not (project / "notice.py").is_file():
+        parser.error("该场景需要样例副本中的 notice.py")
     sys.path.insert(0, str(project))
     import board
 
